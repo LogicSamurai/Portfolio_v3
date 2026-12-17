@@ -16,22 +16,32 @@ The mood comes from the reference painting: a snowy cobblestone alley in early s
 - no evidence badges on every line
 - no Ctrl-K search
 
-## 2. Color: "the alley"
-| Token | Hex | From the painting | Use |
-|---|---|---|---|
-| `--snow` | `#F4F5F2` | snow in shade (cool, not cream) | page background |
-| `--stone` | `#E4E1DB` | sunlit paving | cards, diagram canvas, hairlines at 60% |
-| `--iron` | `#2C2A2B` | metal bin, drainpipe | body text, strokes |
-| `--cobble` | `#6A6763` | cobblestone shadow | secondary text, default arrows |
-| `--brick` | `#9C4632` | brick walls | **the one accent**: links, focal nodes, active state |
-| `--slate` | `#4F6F80` | snowy roof tiles | technical / "API call" connectors, code |
-| `--blossom` | `#E7A3B5` | cherry blossom | decoration only: petals, selection highlight. **Never text.** |
-| `--lamp` | `#E3A845` | wall lamp, the cat | "result" badges in diagrams only |
+## 2. Color: sampled from the painting (v2)
+The colours were measured region by region: the most saturated, brightest and darkest pixels of each object in the painting. Painted strokes average out to grey, so I used those rather than averages.
 
-Rules:
-- **Brick is used sparingly**: links, one focal node per diagram, and the active button.
-- Blossom and lamp are seasoning; if you can see them everywhere, there is too much.
-- Contrast: iron on snow ≈ 13:1; cobble on snow ≈ 5.3:1; brick on snow ≈ 6.4:1. All pass AA.
+| Object in the painting | Measured | Light theme token | Dark theme token | Role |
+|---|---|---|---|---|
+| Fresh snow / snow in shade | `#ECE6E6` / `#ADACB7` (lavender) | `--bg #FBFAF9`, `--shade #F1EEF2` | `--ink #ECE6E6`, `--muted #ADACB7` | page, panels / text |
+| Snowy roof slate | `#5A6D77` | `--slate #4C6270` | `--bg #1B2125` (roofs at dusk), `--slate #9FB6C2` | askDB; data stores; links in diagrams |
+| Sunlit brick | `#C86132`, deep `#8C4A2D` | `--brick #A8502A` | `--brick #E2855A` | primary accent, NCD |
+| The ginger cat | `#D18646` | `--ginger #9C5A24` | `--ginger #E3A066` | SilverML |
+| Potted plants | `#767629` | `--moss #5E5E22` | `--moss #B5B46A` | Argus, "designed" nodes |
+| Pink laundry | `#BA7A78` | `--rose #9A5459` | `--rose #E2B4B4` | cloth in the hero |
+| Cherry blossom | `#E2C8C6` → `#C09495` | `--blossom` | `--blossom` | petals, selection |
+| Lamp / window glow | `#EBBE8E` | `--lamp` | `--lamp` | glow behind the avatar, contact card |
+| Cream / yellow-check laundry | `#ECD7C7` / `#CC9457` | `--cream`, `--check` | dimmed | hero cloth |
+| Iron bin, dark wood | `#342F2D` / `#835633` | `--ink #2E2826`, `--wood` | `--wood #A9774F` | text / window frame, branch |
+
+**Light theme, "snow morning":** a snowy white page, with colour carried by the content: project colours, tinted panels, diagrams.
+**Dark theme, "the alley at dusk":** a slate-roof night, with snow-white text and lamp-lit accents.
+
+Every text colour passes WCAG AA on its background in both themes (checked).
+
+**Each project owns one colour**, used everywhere it appears (timeline dot, card edge, highlights, diagram focal nodes and packets, case-page accents):
+- NCD = brick
+- askDB = slate
+- SilverML = ginger
+- Argus = moss
 
 ## 3. Type: askDB's families
 askDB declares `Matter` / `Season Mix` but never loads them. What actually renders is **Figtree** (sans) and **Newsreader** (serif), both loaded via `next/font/google`. We use exactly those.
@@ -50,56 +60,36 @@ Scale ratio is about 1.333 (perfect fourth). Sentence case everywhere.
 - No eyebrows above headings.
 - No accented single word in headlines.
 
-## 4. Layout
-One centered column, **max 720px** for reading, widening to 1040px only for diagrams. Everything is left-aligned. Generous vertical rhythm (section gap 128px desktop / 88px mobile). There is no sidebar.
+## 4. Layout (v2)
+One **1120px container** for everything, so text and diagrams share the same edges. In v1 the diagram was wider than the text column, which looked odd.
+
+Section headers put the title on the left and a one-line description on the right, on the same baseline.
+
+Pages: `/` (overview), `/work`, `/work/[slug]`, `/about`, `/contact`. Content lives in `src/content/` (`work.ts`, `about.ts`, `site.ts`).
 
 ```
-┌──────────────────────────────────────────────┐
-│ Guru Patel                Work  About  Contact│  ← thin top bar, sticky, no logo art
-├──────────────────────────────────────────────┤
-│ ┌────┐                                        │
-│ │ win│  Guru Patel                            │  HERO
-│ │dow │  I build LLM systems that answer       │  avatar inside an arched window
-│ └────┘  from your data, not from memory.      │  (the blue sky reads as "outside"),
-│         2-line intro · [See my work] [Email]  │  snow resting on the sill
-├──────────────────────────────────────────────┤
-│ Selected work                                 │  4 rows, NOT a card grid:
-│ ─ NCD Grounded RAG ......... live, gov portal │  title, one-sentence problem,
-│ ─ askDB agent ............. 8 tools, RCA      │  one key result, → case page
-│ ─ SilverML AutoML ......... honest holdout    │
-│ ─ Argus runner fleet ...... 19 failure tests  │
-├──────────────────────────────────────────────┤
-│ [ animated diagram: grounded retrieval ]      │  one live diagram on the home page
-├──────────────────────────────────────────────┤
-│ How I work: 3 short principles                │
-│ Experience: 1 role, simple list               │
-│ Toolkit: 4 plain lines, no logos              │
-│ Contact: email + links                        │
-└──────────────────────────────────────────────┘
+HOME      hero (clothesline + avatar) / Selected work: 2-col project cards / Inside the systems (tabs + diagram)
+          / Experience: short timeline / evening card → /contact
+WORK      page head / project cards with role + stack / systems gallery
+ABOUT     intro + arched portrait / detailed experience timeline (bullets, linked project tiles)
+          / How I work / Skills (5 colour groups) / Earlier projects + Beyond work
+CONTACT   evening card (email, résumé) + details list (email, phone, LinkedIn, GitHub, location; empty = hidden)
 ```
 
-**Case-study page** (`/work/[slug]`), the same shape for all four:
-1. Title + one-line summary + 3 facts (role, stack, status)
-2. Problem: a short paragraph
-3. **Architecture**: animated diagram with scenario buttons
-4. What I built: 4–6 bullets
-5. Results: 2–4 numbers, each with *how it was measured*
-6. What I'd do next: honest gaps (shows senior thinking)
-7. Next case → link
+**Project card:** square-ish (6px radius). The top panel is tinted in the project colour and carries the headline result; the body has the title, summary, highlights and tags. The whole card is the link.
+**Experience timeline:** date | rail with a square snow-capped dot | squared card (4px radius, no coloured edge). The dot and date are coloured by kind: work = brick, education = slate, hackathon = ginger. On `/` each entry shows a one-line summary; on `/about` it shows the bullet points.
 
-## 5. The signature: snow on ledges
-The page's one memorable detail is **snow resting on top edges**: an irregular, soft white cap on
-- the avatar window sill
-- each work row's top divider, on hover or focus only
-- the diagram frame
+**Case page:**
+- full-width header: project pill, title, summary, 3-column facts panel
+- below it, a sticky "On this page" list on the left and the reading column on the right
+- the **Architecture block breaks out to the full container width**, so it lines up with the header
+- results as tinted tiles; next case study as a card
 
-It's an SVG mask in the shape of a drift, applied with CSS. Everything else stays flat and quiet. Hairlines are used instead of shadows, and corner radius is 6px (8px on the window arch).
-
-Motion (one orchestrated moment plus responsive motion):
-- **On load:** a handful of blossom petals drift once across the hero, then stop.
-- **Diagrams:** packets travel along connectors and steps advance. This starts when the diagram scrolls into view, and can be paused, stepped, or switched by scenario.
-- **Everything else:** only hover and focus feedback.
-- `prefers-reduced-motion`: no petals, and diagrams show their final static frame.
+## 5. Signature details
+- **Snow resting on edges:** window sill, timeline dots, diagram frames, contact card.
+- **The clothesline** from the painting carries the three areas of work.
+- **Motion:** petals drift once and the laundry sways twice, both on load. Diagrams animate when scrolled into view. Everything else moves only on hover or focus. `prefers-reduced-motion` turns all of it off.
+- **Theme:** follows the system setting by default, with a toggle in the header. An inline script sets the theme before paint, so there's no flash.
 
 ## 6. Diagrams
 The engine is ported from Guru's runner-fleet handbook (`argus-docs/runner-fleet/iso3d.py`), restyled with the tokens above, and follows the diagram-design rules:
@@ -135,3 +125,19 @@ The engine is ported from Guru's runner-fleet handbook (`argus-docs/runner-fleet
 - Images go through `next/image`.
 - Static pages for every case study.
 - Quality floor: responsive to 360px, visible keyboard focus, reduced motion respected, semantic headings, alt text.
+
+
+## 10. Project demos and page transitions
+- **`ProjectDemo`** replays each project as the product a user sees: questions, summaries, charts, tables and dashboards. It never shows internals such as table names, prompts, tool names or infrastructure; the architecture diagrams carry the "how". Data is mock unless the case study already publishes it.
+  - NCD: a portal dashboard with the chat widget. A question becomes a summary, then a chart, then a table, then PDF/CSV export and follow-up suggestions.
+  - askDB: a "why" question. The agent works through plain-language steps and asks one clarifying question. You get a summary, a trend chart and a table, then the result is pinned to a dashboard.
+  - SilverML: upload a CSV and preview it. Training runs with a live log of attempts and backtracking. The results show a forecast chart, a leaderboard and the "use the baseline" recommendation.
+  - Argus: the merge request's security gate runs three scans. A runner goes offline and its job moves to another runner. The findings table appears, then Merge is enabled.
+- The same component appears in the project card and in the case-page hero. Sizes use `em`, so one design scales.
+- It loops only while on screen. Under reduced motion it shows the final frame. Its progress is kept across navigation, so the case page continues the replay from the card.
+- **Transitions** use React `<ViewTransition>` (Next 16, no config):
+  - the card demo and the hero demo share `name="demo-<slug>"`, so the window morphs from the card into the hero
+  - card links carry `nav-forward`; "All work" carries `nav-back`
+  - the rest of the page fades and rises
+  - the header is anchored (`site-header`)
+  - reduced motion turns all of it off

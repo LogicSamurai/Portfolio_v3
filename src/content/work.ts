@@ -15,6 +15,10 @@ export type Work = {
   results: Result[];
   next: string[];
   diagram: "ncd" | "askdb" | "silverml" | "argus";
+  when: string;
+  color: "brick" | "slate" | "ginger" | "moss";
+  highlights: string[];
+  tags: string[];
 };
 
 export const work: Work[] = [
@@ -52,6 +56,10 @@ export const work: Work[] = [
       "Record per-stage latency in the shadow logs to prove the “no reranker” speed claim.",
     ],
     diagram: "ncd",
+    when: "Jan – May 2026",
+    color: "brick",
+    highlights: ["Live on cooperatives.gov.in", "98.7% context precision (RAGAS)", "~1,900 hand-written SQL pairs"],
+    tags: ["RAG", "Text-to-SQL", "Qdrant", "vLLM", "Widgets"],
   },
   {
     slug: "askdb-agent",
@@ -88,6 +96,10 @@ export const work: Work[] = [
       "Run the tests in CI and keep the eval sets in the repo, not on one machine.",
     ],
     diagram: "askdb",
+    when: "Jun – Oct 2026",
+    color: "slate",
+    highlights: ["8 role-gated agent tools", "1 → 28 of 30 on a client eval", "Image cut 5.4 → 3.3 GB"],
+    tags: ["Agents", "PydanticAI", "Tool calling", "SSE", "Docker"],
   },
   {
     slug: "silverml-automl",
@@ -120,6 +132,10 @@ export const work: Work[] = [
       "Trim the dependency footprint. It's why the product picked a lighter library.",
     ],
     diagram: "silverml",
+    when: "Jul – Sep 2026",
+    color: "ginger",
+    highlights: ["Caught a model 4.2% worse than naive", "15 isolated stage agents", "424 tests"],
+    tags: ["AutoML", "Forecasting", "Optuna", "Gemma", "Evaluation"],
   },
   {
     slug: "argus-runner-fleet",
@@ -151,6 +167,10 @@ export const work: Work[] = [
       "Move scans into a separate project so developers can't influence what runs.",
     ],
     diagram: "argus",
+    when: "Dec 2026",
+    color: "moss",
+    highlights: ["19 failure-injection tests", "1 h 52 min outage found", "Zero-touch CI integration"],
+    tags: ["DevOps", "GitLab CI", "Runners", "Docker", "Reliability"],
   },
 ];
 

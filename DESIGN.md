@@ -131,7 +131,8 @@ The engine is ported from Guru's runner-fleet handbook (`argus-docs/runner-fleet
 - **`ProjectDemo`** replays each product as a small animated app window, built from real behaviour with mock data:
   - NCD: the chat widget scores tables, writes and validates SQL, then answers with a chart.
   - askDB: the agent streams its tool calls, including the root-cause sub-agent.
-  - SilverML: the pipeline stages run, the leaderboard fills in, and the honest verdict ships the baseline.
+  - SilverML: stage agents run while a live log streams. The judge rejects attempt 1, retries by changing one setting, backtracks to the best attempt, and the baseline gate ships naive.
+  - The NCD replay also shows the router and the validator catching an invented column, then the repair. askDB also shows ask_user, resuming the paused run from Redis, and the root-cause sub-agent. Argus also shows the live job log and the stuck timer.
   - Argus: a VM powers off mid-job and the job is retried on another runner (the designed fix).
 - The same component appears in the project card and in the case-page hero. Sizes use `em`, so one design scales.
 - It loops only while on screen. Under reduced motion it shows the final frame. Its progress is kept across navigation, so the case page continues the replay from the card.

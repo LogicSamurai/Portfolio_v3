@@ -16,6 +16,14 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return w ? { title: w.name, description: w.oneLine } : {};
 }
 
+const toc = [
+  ["problem", "The problem"],
+  ["architecture", "Architecture"],
+  ["built", "What I built"],
+  ["results", "Results"],
+  ["next", "What I'd do next"],
+];
+
 export default async function CaseStudy({ params }: { params: Promise<{ slug: string }> }) {
   const w = bySlug((await params).slug);
   if (!w) notFound();
@@ -23,11 +31,14 @@ export default async function CaseStudy({ params }: { params: Promise<{ slug: st
   const next = work[(i + 1) % work.length];
 
   return (
-    <article>
-      <header className={`wrap ${s.head}`}>
+    <article data-color={w.color}>
+      <header className={`container ${s.head}`}>
         <Link href="/#work" className={s.back}>All work</Link>
-        <p className={s.project}>{w.name}</p>
-        <h1>{w.title}</h1>
+        <div className={s.kicker}>
+          <span className={s.project}>{w.name}</span>
+          <span className="muted">{w.when}</span>
+        </div>
+        <h1 className={s.title}>{w.title}</h1>
         <p className={s.summary}>{w.oneLine}</p>
         <dl className={s.facts}>
           <div><dt>My role</dt><dd>{w.role}</dd></div>
@@ -36,50 +47,62 @@ export default async function CaseStudy({ params }: { params: Promise<{ slug: st
         </dl>
       </header>
 
-      <section className="wrap section" aria-labelledby="problem">
-        <h2 id="problem">The problem</h2>
-        {w.problem.map((p) => <p key={p}>{p}</p>)}
-      </section>
+      <div className={`container ${s.body}`}>
+        <nav className={s.toc} aria-label="On this page">
+          <p className={s.tocTitle}>On this page</p>
+          <ol>
+            {toc.map(([id, label]) => <li key={id}><a href={`#${id}`}>{label}</a></li>)}
+          </ol>
+        </nav>
 
-      <section className="wrap-wide section" aria-labelledby="arch">
-        <div className={s.narrow}>
-          <h2 id="arch">Architecture</h2>
-          <p className="muted">Choose a scenario to see it move through the system.</p>
+        <div className={s.main}>
+          <section id="problem" className={s.block}>
+            <h2>The problem</h2>
+            {w.problem.map((p) => <p key={p} className={s.lead}>{p}</p>)}
+          </section>
+
+          <section id="architecture" className={`${s.block} ${s.wide}`}>
+            <div className={s.blockHead}>
+              <h2>Architecture</h2>
+              <p className="muted">Choose a scenario to watch it move through the system.</p>
+            </div>
+            <Flow scene={scenes[w.diagram]} color={w.color} />
+          </section>
+
+          <section id="built" className={s.block}>
+            <h2>What I built</h2>
+            <ul className={s.built}>
+              {w.built.map((b) => <li key={b}><Rich text={b} /></li>)}
+            </ul>
+          </section>
+
+          <section id="results" className={s.block}>
+            <h2>Results</h2>
+            <ul className={s.results}>
+              {w.results.map((r) => (
+                <li key={r.label}>
+                  <span className={s.value}>{r.value}</span>
+                  <span className={s.rlabel}>{r.label}</span>
+                  <span className={s.how}>{r.how}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section id="next" className={s.block}>
+            <h2>What I&apos;d do next</h2>
+            <ul className={s.nextList}>
+              {w.next.map((n) => <li key={n}>{n}</li>)}
+            </ul>
+          </section>
         </div>
-        <Flow scene={scenes[w.diagram]} />
-      </section>
+      </div>
 
-      <section className="wrap section" aria-labelledby="built">
-        <h2 id="built">What I built</h2>
-        <ul className={s.built}>
-          {w.built.map((b) => <li key={b}><Rich text={b} /></li>)}
-        </ul>
-      </section>
-
-      <section className="wrap section" aria-labelledby="results">
-        <h2 id="results">Results</h2>
-        <ul className={s.results}>
-          {w.results.map((r) => (
-            <li key={r.label}>
-              <span className={s.value}>{r.value}</span>
-              <span className={s.rlabel}>{r.label}</span>
-              <span className={s.how}>{r.how}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="wrap section" aria-labelledby="next">
-        <h2 id="next">What I&apos;d do next</h2>
-        <ul className={s.built}>
-          {w.next.map((n) => <li key={n}>{n}</li>)}
-        </ul>
-      </section>
-
-      <nav className={`wrap section ${s.nextCase}`} aria-label="Next case study">
+      <nav className={`container ${s.nextCase}`} aria-label="Next case study" data-color={next.color}>
         <Link href={`/work/${next.slug}`}>
-          <span className="muted">Next</span>
+          <span className="muted">Next case study</span>
           <span className={s.nextName}>{next.name}</span>
+          <span className={s.nextTitle}>{next.title}</span>
         </Link>
       </nav>
     </article>

@@ -12,7 +12,7 @@ const W = 1040;
 const H = 480;
 const NODE_W = 176;
 const NODE_H = 64;
-const VERDICT: Record<Verdict, string> = { ok: "#5e7f55", bad: "#9c4632", warn: "#c98a1e", info: "#4f6f80" };
+const VERDICT: Record<Verdict, string> = { ok: "var(--moss)", bad: "var(--brick)", warn: "var(--amber)", info: "var(--slate)" };
 const VLABEL: Record<Verdict, string> = { ok: "works", bad: "fails, then recovers", warn: "caught and handled", info: "how it works" };
 
 const pathD = (l: Link) => "M" + l.pts.map((p) => p.join(" ")).join(" L");
@@ -36,7 +36,7 @@ function labelBox(l: Link) {
 
 type Pk = { g: SVGGElement; trail: SVGPathElement; path: SVGPathElement; len: number; rev: boolean; dur: number; t0: number; hold?: number };
 
-export default function Flow({ scene, compact = false }: { scene: Scene; compact?: boolean }) {
+export default function Flow({ scene, color = "slate", autoplay = true }: { scene: Scene; color?: string; autoplay?: boolean }) {
   const [flow, setFlow] = useState(0);
   const [step, setStep] = useState(-1); // -1 = overview (static frame)
   const [playing, setPlaying] = useState(false);
@@ -87,7 +87,7 @@ export default function Flow({ scene, compact = false }: { scene: Scene; compact
     const layer = pkLayer.current;
     if (!path || !layer) return;
     const NS = "http://www.w3.org/2000/svg";
-    const col = kind === "bad" ? "var(--brick)" : kind === "slate" ? "var(--slate)" : "var(--iron)";
+    const col = kind === "bad" ? "var(--brick)" : kind === "slate" ? "var(--slate)" : "var(--c)";
     const trail = document.createElementNS(NS, "path");
     trail.setAttribute("class", s.trail);
     trail.style.stroke = col;
@@ -146,6 +146,7 @@ export default function Flow({ scene, compact = false }: { scene: Scene; compact
   useEffect(() => {
     reduced.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced.current) { setStep(scene.flows[0].steps.length - 1); return; }
+    if (!autoplay) { play(0); return; }
     const el = root.current;
     if (!el) return;
     const io = new IntersectionObserver((es) => {
@@ -153,7 +154,7 @@ export default function Flow({ scene, compact = false }: { scene: Scene; compact
     }, { threshold: 0.4 });
     io.observe(el);
     return () => { io.disconnect(); clearTimeout(auto.current); };
-  }, [play, scene]);
+  }, [play, scene, autoplay]);
 
   const choose = (i: number) => {
     track("diagram_scenario", { diagram: scene.id, scenario: scene.flows[i].label });
@@ -170,7 +171,7 @@ export default function Flow({ scene, compact = false }: { scene: Scene; compact
   const slug = `flow-${scene.id}`;
 
   return (
-    <figure className={`${s.fig} snowcap`} ref={root} aria-labelledby={`${slug}-cap`}>
+    <figure className={`${s.fig} snowcap`} ref={root} aria-labelledby={`${slug}-cap`} data-color={color}>
       <div className={s.bar}>
         <p className={s.title} id={`${slug}-cap`}>{scene.title}</p>
         <div className={s.controls}>
@@ -192,12 +193,12 @@ export default function Flow({ scene, compact = false }: { scene: Scene; compact
       </div>
 
       <div className={s.scroll}>
-        <svg viewBox={`0 0 ${W} ${H}`} style={{ minWidth: compact ? 720 : 860 }} role="img" aria-labelledby={`${slug}-title ${slug}-desc`} className={dim ? s.dim : ""}>
+        <svg viewBox={`0 0 ${W} ${H}`} style={{ minWidth: 820 }} role="img" aria-labelledby={`${slug}-title ${slug}-desc`} className={dim ? s.dim : ""}>
           <title id={`${slug}-title`}>{scene.title}</title>
           <desc id={`${slug}-desc`}>{scene.desc}</desc>
           <defs>
             <marker id={`${slug}-arrow`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-              <path d="M0 0L10 5L0 10z" fill="var(--cobble)" />
+              <path d="M0 0L10 5L0 10z" fill="var(--muted)" />
             </marker>
           </defs>
 

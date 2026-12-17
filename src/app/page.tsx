@@ -1,5 +1,6 @@
 import Link from "next/link";
 import HeroArt from "@/components/HeroArt";
+import Socials from "@/components/Socials";
 import Systems from "@/components/Systems";
 import Timeline from "@/components/Timeline";
 import WorkCard from "@/components/WorkCard";
@@ -28,6 +29,7 @@ export default function Home() {
             <Link href="/work" className={s.primary}>See my work</Link>
             <Link href="/about" className={s.secondary}>About me</Link>
           </div>
+          <div className={s.socialRow}><Socials email={false} /></div>
         </div>
         <HeroArt />
       </section>
@@ -68,6 +70,7 @@ export default function Home() {
             <li><Link href="/contact" className="solid">Get in touch</Link></li>
             {site.email && <li><a href={`mailto:${site.email}`}>{site.email}</a></li>}
           </ul>
+          <div style={{ marginTop: 20, position: "relative" }}><Socials email={false} /></div>
         </div>
       </section>
     </>

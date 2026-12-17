@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Socials from "@/components/Socials";
 import { site } from "@/content/site";
 import s from "./contact.module.css";
 
@@ -35,6 +36,7 @@ export default function Contact() {
             {site.email && <li><a href={`mailto:${site.email}`} className="solid">Email me</a></li>}
             {site.resume && <li><a href={site.resume}>Download résumé</a></li>}
           </ul>
+          <div style={{ marginTop: 20, position: "relative" }}><Socials email={false} /></div>
         </div>
 
         <dl className={s.details}>

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Figtree, Newsreader } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
+import Socials from "@/components/Socials";
 import ThemeToggle, { themeBoot } from "@/components/ThemeToggle";
 import { site } from "@/content/site";
 import "./globals.css";
@@ -44,7 +45,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <main id="main">{children}</main>
         <footer className={s.foot}>
           <div className={`container ${s.footInner}`}>
-            <p>{site.name} · {site.role}</p>
+            <div className={s.footId}>
+              <p>{site.name} · {site.role}</p>
+              <Socials />
+            </div>
             <p className="muted">Colours sampled from a painting of a snowy alley in early spring. Built with Next.js.</p>
           </div>
         </footer>

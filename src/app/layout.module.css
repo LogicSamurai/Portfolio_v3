@@ -74,5 +74,6 @@
   border-top: 1px solid var(--rule);
   font-size: 14px;
 }
-.footInner { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.footInner { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+.footId { display: grid; gap: 14px; }
 .foot p { margin: 0; }

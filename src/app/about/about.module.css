@@ -31,3 +31,4 @@
 .list h3 { font-size: 20px; margin-bottom: 4px; }
 .list p { margin: 0; color: var(--muted); }
 .stack { font-size: 14px; color: var(--ginger) !important; font-weight: 600; margin-bottom: 6px !important; }
+.head :global(.socials) { margin-top: 20px; }

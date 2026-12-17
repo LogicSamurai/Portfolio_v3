@@ -85,3 +85,6 @@
   100% { opacity: 0; transform: translate(-110px, 620px) rotate(340deg); }
 }
 
+
+.socialRow { margin-top: 20px; }
+.socialRow:empty { display: none; }

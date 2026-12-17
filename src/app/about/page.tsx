@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import Socials from "@/components/Socials";
 import Timeline from "@/components/Timeline";
 import { beyond, earlierProjects, principles, skills, timeline } from "@/content/about";
 import { site } from "@/content/site";
@@ -26,6 +27,7 @@ export default function About() {
             I care most about the unglamorous parts: knowing when a model is wrong, making a system fail safely, and
             writing down why a decision was made.
           </p>
+          <Socials />
         </div>
         <div className={`${s.portrait} snowcap`}>
           <Image src="/guru.png" alt="Illustrated portrait of Guru Patel" fill sizes="200px" />

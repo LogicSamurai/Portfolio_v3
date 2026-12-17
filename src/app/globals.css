@@ -1,49 +1,101 @@
+/* Tokens: see DESIGN.md §2–3 */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --snow: #f4f5f2;
+  --stone: #e4e1db;
+  --iron: #2c2a2b;
+  --cobble: #6a6763;
+  --brick: #9c4632;
+  --slate: #4f6f80;
+  --blossom: #e7a3b5;
+  --lamp: #e3a845;
+  --white: #ffffff;
+  --rule: color-mix(in srgb, var(--iron) 14%, transparent);
+
+  --font-sans: var(--font-figtree), system-ui, sans-serif;
+  --font-serif: var(--font-newsreader), Georgia, serif;
+  --font-mono: ui-monospace, Menlo, Monaco, monospace;
+
+  --read: 720px;
+  --wide: 1040px;
+  --gap-section: 128px;
+  --radius: 6px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+@media (max-width: 720px) {
+  :root { --gap-section: 88px; }
 }
 
-html {
-  height: 100%;
-}
+*, *::before, *::after { box-sizing: border-box; }
 
-html,
+html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+
 body {
-  max-width: 100vw;
-  overflow-x: hidden;
-}
-
-body {
-  min-height: 100%;
-  display: flex;
-  flex-direction: column;
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+  margin: 0;
+  background: var(--snow);
+  color: var(--iron);
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
-* {
-  box-sizing: border-box;
-  padding: 0;
+h1, h2, h3 {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  letter-spacing: -0.01em;
   margin: 0;
 }
+h1 { font-size: clamp(40px, 6vw, 56px); line-height: 1.05; }
+h2 { font-size: 32px; line-height: 1.15; }
+h3 { font-size: 24px; line-height: 1.2; }
 
-a {
-  color: inherit;
-  text-decoration: none;
+p { margin: 0 0 1em; }
+
+a { color: var(--brick); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+
+:focus-visible { outline: 2px solid var(--brick); outline-offset: 3px; border-radius: 2px; }
+
+::selection { background: color-mix(in srgb, var(--blossom) 55%, transparent); }
+
+code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  background: color-mix(in srgb, var(--slate) 12%, transparent);
+  color: var(--iron);
+  padding: 0.1em 0.35em;
+  border-radius: 3px;
 }
 
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
-  }
+.wrap { max-width: var(--read); margin: 0 auto; padding: 0 24px; }
+.wrap-wide { max-width: var(--wide); margin: 0 auto; padding: 0 24px; }
+
+.section { margin-top: var(--gap-section); }
+.section > h2 { margin-bottom: 24px; }
+
+.muted { color: var(--cobble); }
+
+/* The signature: snow resting on a top edge (DESIGN.md §5). */
+.snowcap { position: relative; }
+.snowcap::before {
+  content: "";
+  position: absolute;
+  left: -6px;
+  right: -6px;
+  top: -9px;
+  height: 16px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 16' preserveAspectRatio='none'%3E%3Cpath d='M0 12 C18 3 34 5 52 8 S88 1 112 6 S150 10 172 5 S214 0 236 6 S278 11 300 5 S344 2 362 7 S392 9 400 11 L400 16 L0 16 Z' fill='%23ffffff' stroke='%23d6d2cb' stroke-width='1'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
 }

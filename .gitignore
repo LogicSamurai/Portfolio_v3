@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# private research notes (contains colleague attributions and project gaps)
+PROFILE_DOSSIER.md

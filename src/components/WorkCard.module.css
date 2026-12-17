@@ -29,6 +29,8 @@
   color: var(--ink);
 }
 .status { margin: 0; font-size: 14px; color: var(--muted); }
+.demo { margin-top: 18px; }
+.card:hover .demo > div { border-color: var(--c); }
 
 .body { display: flex; flex-direction: column; flex: 1; padding: 22px 24px 20px; }
 .body h3 { font-size: 22px; line-height: 1.25; margin-bottom: 10px; }

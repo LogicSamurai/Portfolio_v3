@@ -125,3 +125,19 @@ The engine is ported from Guru's runner-fleet handbook (`argus-docs/runner-fleet
 - Images go through `next/image`.
 - Static pages for every case study.
 - Quality floor: responsive to 360px, visible keyboard focus, reduced motion respected, semantic headings, alt text.
+
+
+## 10. Project demos and page transitions
+- **`ProjectDemo`** replays each product as a small animated app window, built from real behaviour with mock data:
+  - NCD: the chat widget scores tables, writes and validates SQL, then answers with a chart.
+  - askDB: the agent streams its tool calls, including the root-cause sub-agent.
+  - SilverML: the pipeline stages run, the leaderboard fills in, and the honest verdict ships the baseline.
+  - Argus: a VM powers off mid-job and the job is retried on another runner (the designed fix).
+- The same component appears in the project card and in the case-page hero. Sizes use `em`, so one design scales.
+- It loops only while on screen. Under reduced motion it shows the final frame. Its progress is kept across navigation, so the case page continues the replay from the card.
+- **Transitions** use React `<ViewTransition>` (Next 16, no config):
+  - the card demo and the hero demo share `name="demo-<slug>"`, so the window morphs from the card into the hero
+  - card links carry `nav-forward`; "All work" carries `nav-back`
+  - the rest of the page fades and rises
+  - the header is anchored (`site-header`)
+  - reduced motion turns all of it off

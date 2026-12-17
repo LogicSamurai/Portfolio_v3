@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ViewTransition } from "react";
+import ProjectDemo from "@/components/ProjectDemo";
 import { notFound } from "next/navigation";
 import Flow from "@/components/Flow";
 import Rich from "@/components/Rich";
@@ -33,13 +35,20 @@ export default async function CaseStudy({ params }: { params: Promise<{ slug: st
   return (
     <article data-color={w.color}>
       <header className={`container ${s.head}`}>
-        <Link href="/work" className={s.back}>All work</Link>
+        <Link href="/work" className={s.back} transitionTypes={["nav-back"]}>All work</Link>
         <div className={s.kicker}>
           <span className={s.project}>{w.name}</span>
           <span className="muted">{w.when}</span>
         </div>
-        <h1 className={s.title}>{w.title}</h1>
-        <p className={s.summary}>{w.oneLine}</p>
+        <div className={s.heroRow}>
+          <div>
+            <h1 className={s.title}>{w.title}</h1>
+            <p className={s.summary}>{w.oneLine}</p>
+          </div>
+          <ViewTransition name={`demo-${w.slug}`} share="morph" default="none">
+            <div className={s.demo}><ProjectDemo slug={w.slug} size="hero" /></div>
+          </ViewTransition>
+        </div>
         <dl className={s.facts}>
           <div><dt>My role</dt><dd>{w.role}</dd></div>
           <div><dt>Stack</dt><dd>{w.stack}</dd></div>

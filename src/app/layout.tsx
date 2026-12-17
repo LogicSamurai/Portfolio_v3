@@ -28,7 +28,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       </head>
       <body>
         <a href="#main" className={s.skip}>Skip to content</a>
-        <header className={s.top}>
+        <header className={s.top} style={{ viewTransitionName: "site-header" }}>
           <div className={`container ${s.topInner}`}>
             <Link href="/" className={s.home}>
               <span className={s.mark} aria-hidden="true" />

@@ -1,0 +1,122 @@
+/* A small app window in the project's colour. em units, so one design scales from card to hero. */
+.window {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--rule-strong);
+  border-radius: 8px;
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.card { height: 21em; }
+.hero { height: 30em; font-size: clamp(13px, 1.35vw, 16px); }
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  padding: 0.65em 1em;
+  background: var(--shade);
+  border-bottom: 1px solid var(--rule);
+  flex: none;
+}
+.dots { display: inline-flex; gap: 0.35em; }
+.dots i { width: 0.6em; height: 0.6em; border-radius: 50%; background: var(--rule-strong); }
+.dots i:first-child { background: var(--c); }
+.barTitle { font-weight: 600; }
+.barSub { margin-left: auto; color: var(--muted); font-size: 0.9em; }
+
+.note { margin: auto 0 0; padding: 0.4em 1em 0.6em; font-size: 0.82em; color: var(--muted); text-align: right; }
+
+.in { animation: rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(0.6em); } }
+
+/* chat */
+.chat { display: flex; flex-direction: column; justify-content: flex-end; gap: 0.55em; padding: 0.9em 1em 0; overflow: hidden; flex: 1; min-height: 0; }
+.chat > * { flex: none; }
+.chat p { margin: 0; }
+.user {
+  align-self: flex-end;
+  max-width: 80%;
+  padding: 0.5em 0.85em;
+  border-radius: 0.9em 0.9em 0.2em 0.9em;
+  background: var(--c);
+  color: var(--surface);
+  font-weight: 500;
+}
+.bot {
+  align-self: flex-start;
+  max-width: 92%;
+  padding: 0.6em 0.85em;
+  border-radius: 0.9em 0.9em 0.9em 0.2em;
+  background: var(--c-tint);
+}
+.bot b { font-weight: 600; }
+.panel { padding: 0.55em 0.8em; border: 1px solid var(--rule); border-radius: 0.5em; background: var(--bg); }
+.label { margin: 0 0 0.35em !important; font-size: 0.85em; color: var(--muted); font-weight: 600; }
+.score { display: grid; grid-template-columns: 9.5em 1fr auto; gap: 0.6em; align-items: center; font-size: 0.9em; padding: 0.12em 0; }
+.score code { font-size: 0.95em; }
+.track { height: 0.45em; border-radius: 1em; background: var(--shade); overflow: hidden; }
+.track span { display: block; height: 100%; border-radius: inherit; background: var(--muted); opacity: 0.55; animation: grow 0.7s ease-out both; transform-origin: left; }
+.track span.top { background: var(--c); opacity: 1; }
+@keyframes grow { from { transform: scaleX(0); } }
+
+.sql { margin: 0; padding: 0.55em 0.8em; border-radius: 0.5em; background: var(--evening); color: #ece6e6; font-size: 0.88em; white-space: pre-wrap; }
+.type { display: inline-block; animation: type 1s steps(40) both; clip-path: inset(0 100% 0 0); }
+@keyframes type { to { clip-path: inset(0 0 0 0); } }
+.check { display: flex; align-items: center; gap: 0.5em; font-size: 0.9em; color: var(--muted); }
+
+.bars { display: flex; align-items: flex-end; gap: 0.4em; height: 3.2em; margin: 0.5em 0 0.4em; }
+.bars span { flex: 1; background: var(--c); border-radius: 0.2em 0.2em 0 0; animation: up 0.6s ease-out both; transform-origin: bottom; }
+@keyframes up { from { transform: scaleY(0); } }
+.actions { display: flex; gap: 0.4em; }
+.actions span { font-size: 0.8em; font-weight: 600; padding: 0.1em 0.6em; border-radius: 0.3em; border: 1px solid var(--rule-strong); }
+
+/* status dot: running, done, failed */
+.state { flex: none; width: 0.85em; height: 0.85em; border-radius: 50%; display: inline-block; }
+.run { border: 2px solid var(--rule-strong); border-top-color: var(--c); animation: spin 0.8s linear infinite; }
+.ok { background: var(--moss); box-shadow: inset 0 0 0 0.22em var(--surface); border: 2px solid var(--moss); }
+.fail { background: var(--brick); }
+@keyframes spin { to { transform: rotate(1turn); } }
+
+/* agent trace */
+.trace { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.3em; }
+.trace li { display: flex; align-items: center; gap: 0.55em; font-size: 0.92em; padding: 0.3em 0.6em; border-radius: 0.4em; background: var(--bg); border: 1px solid var(--rule); }
+.trace li span { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.trace code { font-weight: 600; color: var(--c); }
+.trace .nested { margin-left: 1.6em; }
+.spark { display: block; width: 100%; max-height: 3.4em; margin-top: 0.3em; }
+.spark path { fill: none; stroke: var(--brick); stroke-width: 2.5; stroke-linejoin: round; stroke-dasharray: 1; animation: draw 1s ease-out both; }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+/* SilverML */
+.split { display: grid; grid-template-columns: 11em 1fr; gap: 0.9em; padding: 0.9em 1em; flex: 1; min-height: 0; }
+.stages { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.25em; align-content: start; }
+.stages li { display: flex; align-items: center; gap: 0.5em; font-size: 0.92em; color: var(--muted); padding: 0.2em 0; opacity: 0.55; transition: opacity 0.3s, color 0.3s; }
+.stages li .state { border: 2px solid var(--rule-strong); background: none; box-shadow: none; animation: none; }
+.stages li.now { opacity: 1; color: var(--ink); font-weight: 600; }
+.stages li.now .state { border-top-color: var(--c); animation: spin 0.8s linear infinite; }
+.stages li.done { opacity: 1; color: var(--ink); }
+.stages li.done .state.ok { background: var(--moss); border-color: var(--moss); box-shadow: inset 0 0 0 0.22em var(--surface); }
+.verdict { margin-top: 0.6em; padding: 0.6em 0.8em; border-radius: 0.5em; background: var(--c-tint); border: 1px solid var(--c); display: grid; gap: 0.15em; }
+.verdict span { color: var(--muted); }
+
+/* Argus */
+.fleet { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6em; padding: 0.9em 1em 0.5em; }
+.vm { min-height: 6.4em; padding: 0.5em 0.6em; border: 1px solid var(--rule); border-radius: 0.5em; background: var(--bg); display: grid; gap: 0.35em; align-content: start; transition: background 0.3s, border-color 0.3s; }
+.vm p { margin: 0; font-weight: 600; font-size: 0.9em; display: flex; justify-content: space-between; gap: 0.4em; }
+.vm em { font-style: normal; font-weight: 500; color: var(--brick); font-size: 0.85em; }
+.vm.down { border-color: var(--brick); background: var(--brick-tint); }
+.job { display: flex; align-items: center; gap: 0.45em; font-size: 0.88em; padding: 0.25em 0.45em; border-radius: 0.35em; background: var(--surface); border: 1px solid var(--rule); }
+.alert { margin: 0 1em 0.4em; padding: 0.35em 0.7em; border-radius: 0.4em; font-size: 0.9em; background: color-mix(in srgb, var(--amber) 14%, var(--surface)); color: var(--ink); border-left: 3px solid var(--amber); }
+.mr { margin: 0 1em; padding: 0.45em 0.7em; border-radius: 0.4em; font-weight: 600; font-size: 0.92em; background: var(--shade); color: var(--muted); }
+.mr.pass { background: var(--moss-tint); color: var(--moss); }
+
+@media (prefers-reduced-motion: reduce) {
+  .in, .track span, .bars span, .type, .spark path { animation: none !important; clip-path: none; }
+  .run, .stages li.now .state { animation: none !important; }
+}
+.sql code { background: none; color: inherit; padding: 0; border: 0; font-size: 1em; }

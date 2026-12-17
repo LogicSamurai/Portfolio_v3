@@ -142,3 +142,8 @@
 .nextCase a:hover { transform: translateX(3px); }
 .nextName { font-weight: 600; color: var(--c); margin-top: 6px; }
 .nextTitle { font-family: var(--font-serif); font-size: clamp(24px, 3vw, 32px); color: var(--ink); line-height: 1.2; }
+
+.heroRow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 48px; align-items: center; }
+.heroRow .title { font-size: clamp(34px, 4vw, 54px); }
+.demo { min-width: 0; }
+@media (max-width: 900px) { .heroRow { grid-template-columns: 1fr; gap: 32px; } }

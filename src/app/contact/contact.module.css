@@ -1,0 +1,17 @@
+.grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 20px; align-items: stretch; margin-top: 64px; }
+@media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+
+.details {
+  margin: 0;
+  padding: 12px 26px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  align-self: start;
+}
+.details > div { padding: 16px 0; border-top: 1px solid var(--rule); }
+.details > div:first-child { border-top: 0; }
+.details dt { font-size: 14px; font-weight: 600; color: var(--brick); margin-bottom: 2px; }
+.details dd { margin: 0; font-size: 17px; overflow-wrap: anywhere; }
+.details a { color: var(--ink); }
+.details a:hover { color: var(--brick); }

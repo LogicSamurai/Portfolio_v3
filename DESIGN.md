@@ -65,15 +65,19 @@ One **1120px container** for everything, so text and diagrams share the same edg
 
 Section headers put the title on the left and a one-line description on the right, on the same baseline.
 
+Pages: `/` (overview), `/work`, `/work/[slug]`, `/about`, `/contact`. Content lives in `src/content/` (`work.ts`, `about.ts`, `site.ts`).
+
 ```
-HERO      [meta pill] Name / lede (brick) / intro / buttons  |  clothesline + laundry (Retrieval · Agents · MLOps)
-                                                              |  blossom branch, arched wood window with avatar,
-                                                              |  lamp glow, snow on the sill
-WORK      timeline, newest first:  date | rail + dot (snow-capped) | card (project-colour edge, 3 tinted highlights, tags)
-SYSTEMS   tab pill: NCD · askDB · SilverML · Argus  →  the animated diagram for that project (full container width)
-ABOUT     3 principle cards (roof-tile mark in a project colour)  /  Experience card + Toolkit card (colour-coded chips)
-CONTACT   "evening" card: dusk slate with lamp glow
+HOME      hero (clothesline + avatar) / Selected work: 2-col project cards / Inside the systems (tabs + diagram)
+          / Experience: short timeline / evening card → /contact
+WORK      page head / project cards with role + stack / systems gallery
+ABOUT     intro + arched portrait / detailed experience timeline (bullets, linked project tiles)
+          / How I work / Skills (5 colour groups) / Earlier projects + Beyond work
+CONTACT   evening card (email, résumé) + details list (email, phone, LinkedIn, GitHub, location; empty = hidden)
 ```
+
+**Project card:** square-ish (6px radius). The top panel is tinted in the project colour and carries the headline result; the body has the title, summary, highlights and tags. The whole card is the link.
+**Experience timeline:** date | rail with a square snow-capped dot | squared card (4px radius, no coloured edge). The dot and date are coloured by kind: work = brick, education = slate, hackathon = ginger. On `/` each entry shows a one-line summary; on `/about` it shows the bullet points.
 
 **Case page:**
 - full-width header: project pill, title, summary, 3-column facts panel

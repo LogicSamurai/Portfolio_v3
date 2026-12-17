@@ -1,0 +1,59 @@
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  overflow: hidden;
+  transition: border-color 0.25s, transform 0.25s;
+}
+.card:hover { border-color: color-mix(in srgb, var(--c) 55%, transparent); transform: translateY(-3px); }
+.card:has(.link:focus-visible) { outline: 2px solid var(--c); outline-offset: 3px; }
+
+/* overview panel: the project's colour, its headline result */
+.panel {
+  padding: 22px 24px 20px;
+  background: var(--c-tint);
+  border-bottom: 1px solid var(--rule);
+}
+.panelTop { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.name { font-weight: 600; color: var(--c); display: inline-flex; align-items: center; gap: 8px; }
+.name::before { content: ""; width: 9px; height: 9px; border-radius: 2px; background: var(--c); }
+.when { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.key {
+  margin: 18px 0 4px;
+  font-family: var(--font-serif);
+  font-size: clamp(26px, 2.6vw, 32px);
+  line-height: 1.1;
+  color: var(--ink);
+}
+.status { margin: 0; font-size: 14px; color: var(--muted); }
+
+.body { display: flex; flex-direction: column; flex: 1; padding: 22px 24px 20px; }
+.body h3 { font-size: 22px; line-height: 1.25; margin-bottom: 10px; }
+.link { color: var(--ink); text-decoration: none; }
+.link::after { content: ""; position: absolute; inset: 0; }
+.link:focus-visible { outline: none; }
+.line { color: var(--muted); font-size: 16px; }
+
+.meta { margin: 0 0 16px; display: grid; gap: 6px; font-size: 14px; }
+.meta > div { display: grid; grid-template-columns: 56px 1fr; gap: 10px; }
+.meta dt { color: var(--c); font-weight: 600; }
+.meta dd { margin: 0; color: var(--ink); }
+
+.highlights { list-style: none; margin: 0 0 20px; padding: 0; display: grid; gap: 8px; }
+.highlights li { display: flex; gap: 10px; align-items: baseline; font-size: 15px; font-weight: 500; }
+.highlights li::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 1px; background: var(--c); transform: translateY(-2px); }
+
+.foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.tags { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.tags li {
+  padding: 3px 9px;
+  border-radius: 4px;
+  font-size: 12.5px;
+  font-weight: 500;
+  background: var(--shade);
+  color: var(--ink);
+}
+.read { font-size: 14px; font-weight: 600; color: var(--c); }

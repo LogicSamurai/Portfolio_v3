@@ -33,7 +33,7 @@ export default async function CaseStudy({ params }: { params: Promise<{ slug: st
   return (
     <article data-color={w.color}>
       <header className={`container ${s.head}`}>
-        <Link href="/#work" className={s.back}>All work</Link>
+        <Link href="/work" className={s.back}>All work</Link>
         <div className={s.kicker}>
           <span className={s.project}>{w.name}</span>
           <span className="muted">{w.when}</span>

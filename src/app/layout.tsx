@@ -34,10 +34,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               {site.name}
             </Link>
             <nav aria-label="Main" className={s.nav}>
-              <Link href="/#work">Work</Link>
-              <Link href="/#systems">Systems</Link>
-              <Link href="/#about">About</Link>
-              <Link href="/#contact">Contact</Link>
+              <Link href="/work">Work</Link>
+              <Link href="/about">About</Link>
+              <Link href="/contact">Contact</Link>
               <ThemeToggle className={s.toggle} />
             </nav>
           </div>

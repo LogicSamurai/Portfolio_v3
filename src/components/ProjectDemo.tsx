@@ -3,17 +3,20 @@
 import { useEffect, useRef, useState } from "react";
 import s from "./ProjectDemo.module.css";
 
+// Product-level replays: what a user sees and gets, not how it works inside.
+// All data is mock unless the case study already publishes it.
+
 type Slug = "ncd-grounded-rag" | "askdb-agent" | "silverml-automl" | "argus-runner-fleet";
 
-// How many steps each replay has; the last one is held, then it loops.
+// Steps per replay; the last one is held, then it loops.
 const STEPS: Record<Slug, number> = {
-  "ncd-grounded-rag": 8,
-  "askdb-agent": 10,
-  "silverml-automl": 15,
-  "argus-runner-fleet": 10,
+  "ncd-grounded-rag": 9,
+  "askdb-agent": 11,
+  "silverml-automl": 13,
+  "argus-runner-fleet": 11,
 };
-const TICK = 1000;
-const HOLD = 3200;
+const TICK = 1150;
+const HOLD = 3600;
 
 // Survives client navigation, so the case page picks up where the card was.
 const progress = new Map<string, number>();
@@ -47,252 +50,308 @@ export default function ProjectDemo({ slug, size = "card" }: { slug: string; siz
   );
 }
 
-const Bar = ({ title, sub }: { title: string; sub?: string }) => (
-  <div className={s.bar}>
-    <span className={s.dots}><i /><i /><i /></span>
-    <span className={s.barTitle}>{title}</span>
-    {sub && <span className={s.barSub}>{sub}</span>}
-  </div>
-);
+/* ---------- shared pieces ---------- */
+
+function Bar({ title, tabs, active }: { title: string; tabs?: string[]; active?: number }) {
+  return (
+    <div className={s.bar}>
+      <span className={s.dots}><i /><i /><i /></span>
+      <span className={s.barTitle}>{title}</span>
+      {tabs && (
+        <span className={s.tabs}>
+          {tabs.map((t, k) => <span key={t} className={k === active ? s.tabOn : ""}>{t}</span>)}
+        </span>
+      )}
+    </div>
+  );
+}
 
 const Spin = ({ done, fail }: { done: boolean; fail?: boolean }) => (
   <span className={`${s.state} ${fail ? s.fail : done ? s.ok : s.run}`} />
 );
 
-type Tone = "ok" | "bad" | "warn" | "";
-type Line = [at: number, tag: string, text: string, tone?: Tone];
-
-// A live log: lines appear at their step, newest at the bottom.
-function Log({ lines, i, className = "" }: { lines: Line[]; i: number; className?: string }) {
+function Columns({ values, labels, accent = 0 }: { values: number[]; labels?: string[]; accent?: number }) {
+  const max = Math.max(...values);
   return (
-    <div className={`${s.log} ${className}`}>
-      {lines.filter(([at]) => at <= i).map(([at, tag, text, tone = ""], k, arr) => (
-        <p key={k} className={`${s.in} ${tone && s[`t_${tone}`]} ${k === arr.length - 1 ? s.latest : ""}`}>
-          <span className={s.tag}>{tag}</span> {text}
-        </p>
+    <div className={s.columns}>
+      {values.map((v, k) => (
+        <div key={k} className={s.col}>
+          <span style={{ height: `${(v / max) * 100}%`, animationDelay: `${k * 70}ms` }} className={k === accent ? s.colOn : ""} />
+          {labels && <em>{labels[k]}</em>}
+        </div>
       ))}
-      {i > 0 && <span className={s.cursor} />}
     </div>
   );
 }
 
-/* ---------- NCD: route, score tables, write SQL, catch an invented column, repair, answer ---------- */
+function Table({ head, rows, hi }: { head: string[]; rows: (string | number)[][]; hi?: number }) {
+  return (
+    <table className={s.table}>
+      <thead><tr>{head.map((h, k) => <th key={k}>{h}</th>)}</tr></thead>
+      <tbody>
+        {rows.map((r, k) => (
+          <tr key={k} className={`${s.in} ${k === hi ? s.rowOn : ""}`} style={{ animationDelay: `${k * 70}ms` }}>
+            {r.map((c, j) => <td key={j}>{c}</td>)}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+type Tone = "ok" | "bad" | "warn" | "";
+type Line = [at: number, text: string, tone?: Tone];
+
+function Log({ lines, i }: { lines: Line[]; i: number }) {
+  const shown = lines.filter(([at]) => at <= i);
+  return (
+    <div className={s.log}>
+      {shown.map(([, text, tone = ""], k) => (
+        <p key={k} className={`${s.in} ${tone && s[`t_${tone}`]} ${k === shown.length - 1 ? s.latest : ""}`}>{text}</p>
+      ))}
+      <span className={s.cursor} />
+    </div>
+  );
+}
+
+/* ---------- NCD: a chat widget inside a government data portal ---------- */
 function Ncd({ i }: { i: number }) {
-  const tables = [["dairy_cooperatives", 92], ["pacs_master", 61], ["district_lookup", 38]] as const;
+  const view = i >= 6 ? "table" : "chart";
   return (
     <>
-      <Bar title="Cooperative data assistant" sub="widget" />
-      <div className={s.chat}>
-        {i >= 1 && <p className={`${s.user} ${s.in}`}>How many dairy cooperatives are in Bihar?</p>}
-        {i >= 2 && (
-          <p className={`${s.meta} ${s.in}`}>
-            <Spin done={i > 2} /> Module router: <b>Dairy</b> <span>(1 of 8 subject areas)</span>
-          </p>
-        )}
-        {i >= 2 && (
-          <div className={`${s.panel} ${s.in}`}>
-            <p className={s.label}>Scoring tables from a broad search</p>
-            {tables.map(([t, v], k) => (
-              <div key={t} className={s.score}>
-                <code>{t}</code>
-                <span className={s.track}><span style={{ width: `${v}%`, animationDelay: `${k * 120}ms` }} className={k === 0 ? s.top : ""} /></span>
-                <code>{(v / 100).toFixed(2)}</code>
+      <Bar title="Cooperative data portal" tabs={["Dashboard", "Reports"]} active={0} />
+      <div className={s.portal}>
+        <div className={s.portalSide}>
+          <div className={s.kpi}><em>Cooperatives</em><b>8.2 lakh</b></div>
+          <div className={s.kpi}><em>Members</em><b>29 crore</b></div>
+          <div className={s.kpi}><em>Sectors</em><b>30+</b></div>
+          <div className={s.ghost} />
+        </div>
+        <div className={s.widget}>
+          <div className={s.widgetHead}><span className={s.avatar} /> Ask the database</div>
+          <div className={s.chat}>
+            {i < 2 && <p className={`${s.bot} ${s.in}`}>Ask anything about cooperatives, in your own words.</p>}
+            {i >= 2 && <p className={`${s.user} ${s.in}`}>How many dairy cooperatives are in each district of Bihar?</p>}
+            {i === 3 && <p className={`${s.thinking} ${s.in}`}><Spin done={false} /> Looking it up…</p>}
+            {i >= 4 && (
+              <div className={`${s.answer} ${s.in}`}>
+                <p><b>1,284 dairy cooperatives across 38 districts.</b> Patna has the most.</p>
+                <p className={s.seg}>
+                  <span className={view === "chart" ? s.segOn : ""}>Chart</span>
+                  <span className={view === "table" ? s.segOn : ""}>Table</span>
+                </p>
+                {i >= 5 && view === "chart" && (
+                  <Columns values={[142, 118, 97, 88, 74, 61]} labels={["PAT", "MUZ", "VAI", "BEG", "GAY", "DAR"]} />
+                )}
+                {view === "table" && (
+                  <Table head={["District", "Dairy co-ops"]} rows={[["Patna", 142], ["Muzaffarpur", 118], ["Vaishali", 97], ["Begusarai", 88]]} hi={0} />
+                )}
+                <p className={s.actions}>
+                  <span className={i >= 7 ? s.actOn : ""}>{i >= 7 ? "PDF ready" : "PDF"}</span>
+                  <span>CSV</span>
+                  <span>Voice</span>
+                </p>
               </div>
-            ))}
+            )}
+            {i >= 8 && (
+              <p className={`${s.suggest} ${s.in}`}><span>Compare with last year</span><span>Only active ones</span></p>
+            )}
           </div>
-        )}
-        {i >= 3 && (
-          <pre className={`${s.sql} ${s.in} ${i >= 4 ? s.struck : ""}`}>
-            <code className={s.type}>SELECT SUM(dairy_count) FROM dairy_cooperatives WHERE state = &apos;Bihar&apos;</code>
-          </pre>
-        )}
-        {i >= 4 && (
-          <p className={`${s.meta} ${s.bad} ${s.in}`}>
-            <Spin done fail /> Validator: unknown column <code>dairy_count</code>. Repair prompt 1 of 2
-          </p>
-        )}
-        {i >= 5 && (
-          <pre className={`${s.sql} ${s.in}`}>
-            <code className={s.type}>SELECT COUNT(*) FROM dairy_cooperatives WHERE state = &apos;Bihar&apos;</code>
-          </pre>
-        )}
-        {i >= 6 && (
-          <p className={`${s.meta} ${s.in}`}>
-            <Spin done={i > 6} /> Validated: every table and column exists · temperature 0
-          </p>
-        )}
-        {i >= 7 && (
-          <div className={`${s.bot} ${s.in}`}>
-            <p><b>Bihar has 1,284 dairy cooperatives.</b> Top districts:</p>
-            <div className={s.bars}>
-              {[78, 64, 52, 40, 31].map((h, k) => <span key={k} style={{ height: `${h}%`, animationDelay: `${k * 80}ms` }} />)}
-            </div>
-            <p className={s.actions}><span>CSV</span><span>PDF</span><span>Ask a follow-up</span></p>
-          </div>
-        )}
+        </div>
       </div>
       <p className={s.note}>Illustrative replay with mock data</p>
     </>
   );
 }
 
-/* ---------- askDB: tools stream in, the agent asks a question, a sub-agent digs ---------- */
+/* ---------- askDB: ask why, get an investigation, a summary, and a dashboard tile ---------- */
 function AskDb({ i }: { i: number }) {
-  const tool = (at: number, name: string, arg: string, nested = false) =>
-    i >= at ? (
-      <li key={`${name}${at}`} className={`${s.in} ${nested ? s.nested : ""}`}>
-        <Spin done={i > at} />
-        <code>{name}</code>
-        <span>{arg}</span>
-      </li>
-    ) : null;
+  const dash = i >= 10;
+  const step = (at: number, text: string) =>
+    i >= at ? <li key={text} className={s.in}><Spin done={i > at} /> {text}</li> : null;
   return (
     <>
-      <Bar title="askDB" sub={i >= 1 && i < 9 ? "agent · thinking" : "agent"} />
-      <div className={s.chat}>
-        {i >= 1 && <p className={`${s.user} ${s.in}`}>Why did my sales in Bihar drop 20%?</p>}
-        <ul className={s.trace}>
-          {tool(2, "semantic_search", "sales, region, month")}
-          {tool(3, "describe_tables", "sales_orders, distributors, districts")}
-        </ul>
-        {i >= 4 && (
-          <div className={`${s.bot} ${s.in}`}>
-            <p><code className={s.toolName}>ask_user</code> Compare against which period?</p>
-            <p className={s.options}>
-              <span className={i >= 5 ? s.picked : ""}>Last quarter</span>
-              <span>Last year</span>
-            </p>
+      <Bar title="askDB" tabs={["Chat", "Dashboard"]} active={dash ? 1 : 0} />
+      {!dash ? (
+        <div className={s.chat}>
+          {i === 0 && (
+            <p className={`${s.suggest} ${s.in}`}><span>Top products this month</span><span>Why did sales drop?</span><span>Forecast next quarter</span></p>
+          )}
+          {i >= 1 && <p className={`${s.user} ${s.in}`}>Why did sales in Bihar drop 20% last quarter?</p>}
+          <ul className={s.plan}>
+            {step(2, "Reading sales for the last two quarters")}
+            {step(3, "Comparing districts")}
+          </ul>
+          {i >= 4 && (
+            <div className={`${s.bot} ${s.in}`}>
+              <p>Compare against the previous quarter, or the same quarter last year?</p>
+              <p className={s.options}>
+                <span className={i >= 5 ? s.picked : ""}>Previous quarter</span>
+                <span>Last year</span>
+              </p>
+            </div>
+          )}
+          <ul className={s.plan}>{step(6, "Checking distributors in the affected districts")}</ul>
+          {i >= 7 && (
+            <div className={`${s.answer} ${s.in}`}>
+              <p><b>Two districts explain most of the drop.</b> A distributor in Patna and Gaya stopped deliveries in March; other districts are flat.</p>
+              {i >= 8 && (
+                <svg viewBox="0 0 220 56" className={s.lines}>
+                  <path className={s.lineMuted} pathLength={1} d="M0 20 L44 18 L88 21 L132 19 L176 20 L220 18" />
+                  <path className={s.lineHot} pathLength={1} d="M0 16 L44 15 L88 17 L132 22 L176 42 L220 45" />
+                </svg>
+              )}
+              {i >= 9 && (
+                <Table head={["District", "Q1", "Q2", "Change"]} rows={[["Patna", "₹4.1 Cr", "₹2.6 Cr", "−37%"], ["Gaya", "₹2.2 Cr", "₹1.5 Cr", "−32%"], ["Others", "₹9.8 Cr", "₹9.6 Cr", "−2%"]]} hi={0} />
+              )}
+            </div>
+          )}
+        </div>
+      ) : (
+        <div className={s.dash}>
+          <div className={s.tile}><em>Revenue, this quarter</em><b>₹13.7 Cr</b><Columns values={[12, 14, 13, 15, 11, 9]} accent={5} /></div>
+          <div className={s.tile}><em>Top products</em><Table head={["Product", "Share"]} rows={[["Cattle feed", "31%"], ["Mineral mix", "18%"]]} /></div>
+          <div className={`${s.tile} ${s.tileNew} ${s.in}`}>
+            <em>Bihar drop: root cause</em>
+            <b>Patna and Gaya · a distributor stopped deliveries in March</b>
+            <div className={s.tileRow}>
+              <svg viewBox="0 0 220 56" className={s.lines}>
+                <path className={s.lineMuted} pathLength={1} d="M0 20 L44 18 L88 21 L132 19 L176 20 L220 18" />
+                <path className={s.lineHot} pathLength={1} d="M0 16 L44 15 L88 17 L132 22 L176 42 L220 45" />
+              </svg>
+              <Table head={["District", "Change"]} rows={[["Patna", "−37%"], ["Gaya", "−32%"], ["Others", "−2%"]]} hi={0} />
+            </div>
+            <span className={s.pin}>Pinned from chat · refreshes daily</span>
           </div>
-        )}
-        {i >= 5 && <p className={`${s.meta} ${s.in}`}><Spin done /> Paused run restored from Redis, resuming</p>}
-        <ul className={s.trace}>
-          {tool(6, "run_sql", "sales by district, Q1 vs Q2")}
-          {tool(7, "root_cause", "sub-agent · own budget, 3 tools")}
-          {tool(7, "run_sql", "distributor coverage by district", true)}
-          {tool(8, "run_sql", "orders per distributor, weekly", true)}
-        </ul>
-        {i >= 9 && (
-          <div className={`${s.bot} ${s.in}`}>
-            <p><b>Most of the drop is in two districts</b> where a distributor stopped deliveries in March. Other districts are flat.</p>
-            <svg viewBox="0 0 200 44" className={s.spark}>
-              <path pathLength={1} d="M0 14 L30 12 L60 15 L90 13 L120 18 L150 34 L180 38 L200 37" />
+        </div>
+      )}
+      <p className={s.note}>Illustrative replay with mock data</p>
+    </>
+  );
+}
+
+/* ---------- SilverML: upload a CSV, watch it train, get an honest recommendation ---------- */
+const ML_LOG: Line[] = [
+  [2, "Understanding the data: daily stock, 14 columns"],
+  [3, "Holding back the latest weeks to test honestly", "ok"],
+  [4, "Building features from past values"],
+  [5, "Training attempt 1…"],
+  [6, "Attempt 1 is 4.2% worse than a simple baseline", "bad"],
+  [7, "Trying again, changing one setting", "warn"],
+  [8, "Attempt 2 is worse. Going back to attempt 1", "warn"],
+  [9, "Attempt 3 is still worse than the baseline", "bad"],
+  [10, "No model beats the baseline. Recommending it", "ok"],
+];
+const ML_STAGES: [string, number, number][] = [["Understand", 2, 2], ["Test set", 3, 3], ["Features", 4, 4], ["Train", 5, 9], ["Judge", 6, 10]];
+const ML_ATTEMPTS: [number, string, string][] = [[5, "Attempt 1", "−4.2%"], [7, "Attempt 2", "−7.1%"], [9, "Attempt 3", "−5.5%"]];
+
+function SilverMl({ i }: { i: number }) {
+  const view = i >= 11 ? 2 : i >= 2 ? 1 : 0;
+  return (
+    <>
+      <Bar title="SilverML" tabs={["Data", "Training", "Results"]} active={view} />
+      {view === 0 && (
+        <div className={s.pad}>
+          {i === 0 ? (
+            <div className={`${s.drop} ${s.in}`}>Drop a CSV to forecast<span>or pick a sample dataset</span></div>
+          ) : (
+            <div className={s.in}>
+              <p className={s.file}><b>inventory.csv</b> · 14 columns · daily</p>
+              <Table head={["date", "product", "region", "stock"]} rows={[["2026-05-01", "Feed A", "North", 412], ["2026-05-02", "Feed A", "North", 398], ["2026-05-03", "Feed A", "North", 405]]} />
+              <p className={s.target}>Forecast <b>stock</b>, 4 weeks ahead</p>
+            </div>
+          )}
+        </div>
+      )}
+      {view === 1 && (
+        <div className={s.train}>
+          <div className={s.attempts}>
+            {ML_ATTEMPTS.map(([at, n, v]) =>
+              i >= at ? (
+                <span key={n} className={`${s.attempt} ${s.in} ${i >= 8 && n === "Attempt 1" ? s.best : ""}`}>
+                  {n} <code>{v}</code>
+                </span>
+              ) : null,
+            )}
+            {i === 8 && <span className={`${s.backtrack} ${s.in}`}>↩ back to attempt 1</span>}
+          </div>
+          <div className={s.split}>
+            <ol className={s.stages}>
+              {ML_STAGES.map(([st, a, b]) => (
+                <li key={st} className={i > b ? s.done : i >= a ? s.now : ""}><Spin done={i > b} /> {st}</li>
+              ))}
+            </ol>
+            <Log lines={ML_LOG} i={i} />
+          </div>
+        </div>
+      )}
+      {view === 2 && (
+        <div className={s.results}>
+          <div className={s.in}>
+            <p className={s.label}>Forecast, next 4 weeks</p>
+            <svg viewBox="0 0 220 70" className={s.forecast}>
+              <path className={s.hist} d="M0 40 L20 34 L40 38 L60 30 L80 36 L100 28 L120 33 L140 30" />
+              <path className={s.band} d="M140 30 L220 20 L220 44 Z" />
+              <path className={s.base} pathLength={1} d="M140 30 L160 31 L180 30 L200 32 L220 31" />
+              <line x1="140" y1="4" x2="140" y2="66" className={s.today} />
             </svg>
           </div>
-        )}
-      </div>
-      <p className={s.note}>Illustrative replay with mock data</p>
-    </>
-  );
-}
-
-/* ---------- SilverML: stage agents, live logs, a judge that backtracks, an honest gate ---------- */
-const ML_STAGES: [string, number, number][] = [
-  ["Profile data", 1, 1],
-  ["Freeze holdout", 2, 2],
-  ["Engineer features", 3, 3],
-  ["Train and tune", 4, 4],
-  ["Evaluate", 5, 11],
-  ["Judge", 8, 12],
-  ["Baseline gate", 13, 14],
-];
-const ML_LOG: Line[] = [
-  [1, "profile", "StockBalance · daily series · target stock_balance"],
-  [2, "split", "3-way holdout frozen: train / valid / test", "ok"],
-  [3, "features", "lags, rolling means, fold-safe target encoding"],
-  [4, "train", "Optuna · XGBoost, LightGBM, Ridge, ETS"],
-  [5, "eval", "attempt 1 · XGBoost · CV R² 0.882"],
-  [6, "eval", "holdout R² 0.690 · lag-1 persistence 0.675"],
-  [7, "gate", "MASE vs naive 1.042 → 4.2% worse", "bad"],
-  [8, "judge", "reject · retry 1/3 · change one setting: lag window", "warn"],
-  [9, "eval", "attempt 2 · MASE 1.071 · worse than attempt 1", "bad"],
-  [10, "judge", "backtrack to attempt 1 · retry 2/3 · model family", "warn"],
-  [11, "eval", "attempt 3 · MASE 1.055 · still above 1.0", "bad"],
-  [12, "judge", "best attempt = 1, not the last one", "ok"],
-  [13, "gate", "beats_holdout_baseline = False", "bad"],
-  [14, "report", "shipping the lag-1 persistence baseline", "ok"],
-];
-function SilverMl({ i }: { i: number }) {
-  const attempts = [[5, "1", "1.042"], [9, "2", "1.071"], [11, "3", "1.055"]] as const;
-  const current = i >= 11 ? "3" : i >= 9 ? "2" : "1";
-  return (
-    <>
-      <Bar title="SilverML" sub="inventory.csv · forecast" />
-      <div className={s.attempts}>
-        <span className={s.label}>Attempts</span>
-        {attempts.map(([at, n, mase]) =>
-          i >= at ? (
-            <span key={n} className={`${s.attempt} ${s.in} ${i >= 12 && n === "1" ? s.best : ""} ${i < 12 && current === n ? s.current : ""}`}>
-              #{n} <code>{mase}</code>{i >= 12 && n === "1" && <b>best</b>}
-            </span>
-          ) : null,
-        )}
-        {i >= 10 && i < 12 && <span className={`${s.backtrack} ${s.in}`}>↩ backtracked to #1</span>}
-      </div>
-      <div className={s.split}>
-        <ol className={s.stages}>
-          {ML_STAGES.map(([st, a, b]) => (
-            <li key={st} className={i > b ? s.done : i >= a ? s.now : ""}>
-              <Spin done={i > b} /> {st}
-            </li>
-          ))}
-        </ol>
-        <Log lines={ML_LOG} i={i} />
-      </div>
-      {i >= 15 ? (
-        <div className={`${s.verdict} ${s.in}`}>
-          <b>Best model is 4.2% worse than naive.</b> <span>Shipping the baseline instead.</span>
+          <div className={s.in} style={{ animationDelay: "120ms" }}>
+            <Table head={["Model", "Compared with baseline", "Status"]} rows={[["Baseline", "—", "Shipped"], ["Attempt 1 (best)", "4.2% worse", "Rejected"], ["Attempt 3", "5.5% worse", "Rejected"], ["Attempt 2", "7.1% worse", "Rejected"]]} hi={0} />
+          </div>
+          {i >= 12 && (
+            <div className={`${s.verdict} ${s.in}`}>
+              <b>Recommendation: use the baseline.</b>
+              <span>None of the trained models beat it on data they hadn&apos;t seen.</span>
+            </div>
+          )}
         </div>
-      ) : (
-        <p className={s.note}>Replay of a real run; retry settings illustrative</p>
       )}
+      <p className={s.note}>Replay of a real run; attempts 2 and 3 illustrative</p>
     </>
   );
 }
 
-/* ---------- Argus: a VM dies mid-job; measured outage vs the designed recovery ---------- */
-const ARGUS_LOG: Line[] = [
-  [1, "gitlab", "pipeline #142 · 3 scan jobs queued"],
-  [2, "runner", "picked up by vm-1, vm-2, vm-3"],
-  [3, "trivy", "0 new critical findings", "ok"],
-  [4, "vm-2", "heartbeat lost mid-job", "bad"],
-  [5, "gitlab", "gitleaks still 'running' on an offline runner", "warn"],
-  [6, "lab", "unrecovered, the MR stays blocked 1 h 52 min", "bad"],
-  [7, "monitor", "alert → cancel job → retry", "warn"],
-  [8, "runner", "gitleaks retried on vm-3"],
-  [9, "gitleaks", "0 secrets found", "ok"],
-];
+/* ---------- Argus: a security gate on every merge request, kept up by a runner fleet ---------- */
 function Argus({ i }: { i: number }) {
-  const dead = i >= 4;
-  const moved = i >= 8;
-  const job = (name: string, done: boolean, fail = false) => (
-    <span className={`${s.job} ${s.in}`}><Spin done={done} fail={fail} />{name}</span>
+  const down = i >= 4;
+  const scan = (name: string, at: number, doneAt: number, where: string) => (
+    <li key={name} className={i >= at ? s.in : s.idle}>
+      <Spin done={i >= doneAt} fail={name === "Secrets" && i >= 4 && i < 6} />
+      <b>{name}</b>
+      <span>{i < at ? "queued" : i >= doneAt ? "passed" : where}</span>
+    </li>
   );
-  const stuck = i >= 5 && i < 8 ? ["0:30", "0:58", "1:24"][i - 5] : null;
   return (
     <>
-      <Bar title="Merge request pipeline" sub="argus security gate" />
-      <div className={s.fleet}>
-        <div className={s.vm}>
-          <p>vm-1</p>
-          {i >= 2 && job("trivy", i >= 3)}
+      <Bar title="Merge request: Add payment export" tabs={["Overview", "Security"]} active={1} />
+      <div className={s.mr}>
+        <div className={s.gate}>
+          <p className={s.label}>Security gate</p>
+          <ul className={s.scans}>
+            {scan("Dependencies", 1, 3, "on runner 1")}
+            {scan("Secrets", 1, 7, i >= 6 ? "on runner 3" : i >= 4 ? "runner offline" : "on runner 2")}
+            {scan("Code patterns", 1, 3, "on runner 3")}
+          </ul>
+          {i >= 5 && i < 8 && <p className={`${s.banner} ${s.in}`}>Runner 2 went offline. Job moved to runner 3.</p>}
+          {i >= 8 && (
+            <div className={s.in}>
+              <Table head={["Severity", "New", "Existing"]} rows={[["Critical", 0, 0], ["High", 0, 1], ["Low", 0, 3]]} />
+            </div>
+          )}
+          <p className={`${s.merge} ${i >= 9 ? s.mergeOn : ""}`}>{i >= 9 ? "Merge" : "Merge blocked until scans pass"}</p>
         </div>
-        <div className={`${s.vm} ${dead ? s.down : ""}`}>
-          <p>vm-2 {dead && <em>powered off</em>}</p>
-          {i >= 2 && !moved && job(stuck ? `gitleaks · stuck ${stuck}` : "gitleaks", false, dead)}
-        </div>
-        <div className={s.vm}>
-          <p>vm-3</p>
-          {i >= 2 && job("opengrep", i >= 3)}
-          {moved && job("gitleaks · retry", i >= 9)}
+        <div className={s.fleetSide}>
+          <p className={s.label}>Runner fleet</p>
+          {["Runner 1", "Runner 2", "Runner 3"].map((r, k) => (
+            <p key={r} className={`${s.runner} ${k === 1 && down ? s.runnerDown : ""}`}>
+              <span /> {r} <em>{k === 1 && down ? "offline" : i >= 1 && i < 8 ? "busy" : "idle"}</em>
+            </p>
+          ))}
+          {i >= 10 && <div className={`${s.kpi} ${s.in}`}><em>Avg. wait</em><b>14 s</b></div>}
         </div>
       </div>
-      {i >= 10 ? (
-        <p className={`${s.mr} ${s.pass} ${s.in}`}>All scans passed · merge allowed</p>
-      ) : (
-        <p className={s.mr}>{i >= 1 ? "Scans running · merge blocked" : "Waiting for runners"}</p>
-      )}
-      <Log lines={ARGUS_LOG} i={i} className={s.logStrip} />
-      <p className={s.note}>Lab replay; the recovery step is the designed fix</p>
+      <p className={s.note}>Lab replay; automatic recovery is the designed fix</p>
     </>
   );
 }

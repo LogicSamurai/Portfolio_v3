@@ -31,7 +31,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <header className={s.top} style={{ viewTransitionName: "site-header" }}>
           <div className={`container ${s.topInner}`}>
             <Link href="/" className={s.home}>
-              <span className={s.mark} aria-hidden="true" />
               {site.name}
             </Link>
             <nav aria-label="Main" className={s.nav}>

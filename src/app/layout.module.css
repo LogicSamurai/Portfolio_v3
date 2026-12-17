@@ -33,15 +33,6 @@
   color: var(--ink);
   text-decoration: none;
 }
-/* a tiny roof: slate tile with snow on it */
-.mark {
-  width: 18px;
-  height: 14px;
-  background: var(--slate);
-  clip-path: polygon(50% 0, 100% 55%, 100% 100%, 0 100%, 0 55%);
-  box-shadow: inset 0 4px 0 var(--snow-cap);
-}
-
 .nav { display: flex; align-items: center; gap: 28px; }
 .nav a {
   color: var(--ink);

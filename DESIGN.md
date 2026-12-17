@@ -128,12 +128,11 @@ The engine is ported from Guru's runner-fleet handbook (`argus-docs/runner-fleet
 
 
 ## 10. Project demos and page transitions
-- **`ProjectDemo`** replays each product as a small animated app window, built from real behaviour with mock data:
-  - NCD: the chat widget scores tables, writes and validates SQL, then answers with a chart.
-  - askDB: the agent streams its tool calls, including the root-cause sub-agent.
-  - SilverML: stage agents run while a live log streams. The judge rejects attempt 1, retries by changing one setting, backtracks to the best attempt, and the baseline gate ships naive.
-  - The NCD replay also shows the router and the validator catching an invented column, then the repair. askDB also shows ask_user, resuming the paused run from Redis, and the root-cause sub-agent. Argus also shows the live job log and the stuck timer.
-  - Argus: a VM powers off mid-job and the job is retried on another runner (the designed fix).
+- **`ProjectDemo`** replays each project as the product a user sees: questions, summaries, charts, tables and dashboards. It never shows internals such as table names, prompts, tool names or infrastructure; the architecture diagrams carry the "how". Data is mock unless the case study already publishes it.
+  - NCD: a portal dashboard with the chat widget. A question becomes a summary, then a chart, then a table, then PDF/CSV export and follow-up suggestions.
+  - askDB: a "why" question. The agent works through plain-language steps and asks one clarifying question. You get a summary, a trend chart and a table, then the result is pinned to a dashboard.
+  - SilverML: upload a CSV and preview it. Training runs with a live log of attempts and backtracking. The results show a forecast chart, a leaderboard and the "use the baseline" recommendation.
+  - Argus: the merge request's security gate runs three scans. A runner goes offline and its job moves to another runner. The findings table appears, then Merge is enabled.
 - The same component appears in the project card and in the case-page hero. Sizes use `em`, so one design scales.
 - It loops only while on screen. Under reduced motion it shows the final frame. Its progress is kept across navigation, so the case page continues the replay from the card.
 - **Transitions** use React `<ViewTransition>` (Next 16, no config):
